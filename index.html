@@ -1,0 +1,1685 @@
+html_content = '''<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escape Room Matematik Tahun 4</title>
+  <style>
+    /* ==========================================================================
+       1. GLOBAL STYLES & THEMING (DARK / LIGHT MODES)
+       ========================================================================== */
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      --card-bg: rgba(30, 27, 75, 0.85);
+      --card-border: #6366f1;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent-gold: #fbbf24;
+      --accent-orange: #f97316;
+      --accent-green: #22c55e;
+      --accent-purple: #a855f7;
+      --accent-blue: #38bdf8;
+      --danger: #ef4444;
+      --shadow-color: rgba(0, 0, 0, 0.5);
+      --panel-bg: rgba(15, 23, 42, 0.75);
+    }
+
+    [data-theme="light"] {
+      --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #fce7f3 100%);
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-border: #818cf8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-gold: #d97706;
+      --accent-orange: #ea580c;
+      --accent-green: #16a34a;
+      --accent-purple: #9333ea;
+      --accent-blue: #0284c7;
+      --danger: #dc2626;
+      --shadow-color: rgba(0, 0, 0, 0.15);
+      --panel-bg: rgba(255, 255, 255, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      transition: background 0.5s ease, color 0.3s ease;
+      padding: 10px;
+    }
+
+    /* Container for screens */
+    .app-container {
+      width: 100%;
+      max-width: 900px;
+      min-height: 650px;
+      background: var(--card-bg);
+      border: 3px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px var(--shadow-color);
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar Controls (Theme, Reset, Audio) */
+    .utility-bar {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 50;
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--text-main);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.1);
+      background: var(--accent-gold);
+      color: #000;
+    }
+
+    /* Screen management */
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 30px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Buttons */
+    h1 {
+      font-size: 2.4rem;
+      text-align: center;
+      color: var(--accent-gold);
+      text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 15px;
+      color: var(--accent-blue);
+      text-align: center;
+    }
+
+    p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .btn {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border: none;
+      padding: 16px 36px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.4);
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 25px rgba(217, 119, 6, 0.6);
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-secondary:hover {
+      background: linear-gradient(180deg, #818cf8 0%, #6366f1 100%);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.4);
+    }
+
+    .btn-green:hover {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+    }
+
+    /* ==========================================================================
+       2. MUKA HADAPAN (START SCREEN)
+       ========================================================================== */
+    .hero-title-container {
+      position: relative;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .door-icon-header {
+      font-size: 4rem;
+      animation: pulse 2s infinite ease-in-out;
+      display: inline-block;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .form-group {
+      width: 100%;
+      max-width: 420px;
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: var(--accent-gold);
+      font-size: 1rem;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--card-border);
+      background: rgba(0, 0, 0, 0.2);
+      color: var(--text-main);
+      font-size: 1.1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    [data-theme="light"] .form-group input, [data-theme="light"] .form-group select {
+      background: #ffffff;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .toggle-lives-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 15px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       3. ANIMASI PINTU TERBUKA & EFEK BILIK
+       ========================================================================== */
+    .door-animation-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 100;
+      display: flex;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .door-animation-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .door-half {
+      width: 50%;
+      height: 100%;
+      background: #311b0e;
+      border: 6px solid #5c3217;
+      box-shadow: inset 0 0 50px #000;
+      transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .door-left {
+      transform-origin: left;
+      border-right: 3px solid #1a0e07;
+    }
+
+    .door-right {
+      transform-origin: right;
+      border-left: 3px solid #1a0e07;
+    }
+
+    .door-handle {
+      width: 24px;
+      height: 24px;
+      background: var(--accent-gold);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-gold);
+    }
+
+    .door-animation-overlay.open .door-left {
+      transform: rotateY(-100deg);
+    }
+
+    .door-animation-overlay.open .door-right {
+      transform: rotateY(100deg);
+    }
+
+    /* Torch Flame Animation for Room Ambient */
+    .torch {
+      position: absolute;
+      top: 30px;
+      font-size: 2.2rem;
+      animation: flicker 0.15s infinite alternate;
+    }
+    .torch-left { left: 20px; }
+    .torch-right { right: 20px; }
+
+    @keyframes flicker {
+      0% { opacity: 0.8; transform: scale(0.98); }
+      100% { opacity: 1; transform: scale(1.05); }
+    }
+
+    /* Dynamic Theme Class Per Room Level */
+    .level-theme-1 { --card-border: #38bdf8; } /* Easy - Ice/Sky Room */
+    .level-theme-2 { --card-border: #f97316; } /* Medium - Lava/Torch Room */
+    .level-theme-3 { --card-border: #a855f7; } /* Hard - Mystery Castle Room */
+
+    /* ==========================================================================
+       4. GAME DASHBOARD & HEADER STATS
+       ========================================================================== */
+    .game-header {
+      width: 100%;
+      background: var(--panel-bg);
+      border-radius: 16px;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      border: 1px solid var(--card-border);
+    }
+
+    .player-info-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-avatar {
+      font-size: 2rem;
+      background: var(--accent-purple);
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--accent-gold);
+    }
+
+    .timer-badge {
+      background: #1e293b;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--accent-orange);
+      color: #ffedd5;
+      font-size: 1.3rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-badge.warning {
+      animation: blink 0.5s infinite alternate;
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    @keyframes blink {
+      0% { opacity: 1; }
+      100% { opacity: 0.4; }
+    }
+
+    /* Progress bar */
+    .progress-container {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8 0%, #a855f7 50%, #fbbf24 100%);
+      transition: width 0.4s ease;
+      border-radius: 10px;
+    }
+
+    /* ==========================================================================
+       5. SOALAN & PILIHAN JAWAPAN
+       ========================================================================== */
+    .question-card {
+      width: 100%;
+      background: var(--panel-bg);
+      border-radius: 20px;
+      padding: 25px;
+      text-align: center;
+      margin-bottom: 25px;
+      border: 2px dashed var(--card-border);
+      position: relative;
+    }
+
+    .room-badge-tag {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-purple);
+      color: white;
+      padding: 4px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .question-text {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 10px 0;
+      letter-spacing: 2px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      width: 100%;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 15px;
+    }
+
+    .option-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+      border-color: var(--accent-gold);
+    }
+
+    .option-btn .opt-prefix {
+      background: var(--card-border);
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    /* Option Feedback States */
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.3) !important;
+      border-color: var(--accent-green) !important;
+      color: #86efac !important;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.3) !important;
+      border-color: var(--danger) !important;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .feedback-toast {
+      min-height: 30px;
+      margin-top: 10px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       6. SKRIN MENANG & GAGAL & LEADERBOARD
+       ========================================================================== */
+    .result-icon {
+      font-size: 5rem;
+      margin-bottom: 10px;
+      animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-15px); }
+    }
+
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      margin: 20px 0;
+    }
+
+    .summary-card {
+      background: var(--panel-bg);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      text-align: center;
+    }
+
+    .badges-container {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+
+    .badge-item {
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid var(--accent-gold);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Leaderboard Table */
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 0.95rem;
+    }
+
+    .leaderboard-table th, .leaderboard-table td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .leaderboard-table th {
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+
+    .leaderboard-table tr:nth-child(1) td { color: #facc15; font-weight: bold; }
+    .leaderboard-table tr:nth-child(2) td { color: #cbd5e1; font-weight: bold; }
+    .leaderboard-table tr:nth-child(3) td { color: #f97316; font-weight: bold; }
+
+    /* Performance Chart / Bar View */
+    .perf-chart {
+      width: 100%;
+      background: rgba(0,0,0,0.2);
+      border-radius: 12px;
+      padding: 15px;
+      margin: 15px 0;
+    }
+
+    .perf-bar-group {
+      margin-bottom: 10px;
+    }
+
+    .perf-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .perf-bar-track {
+      height: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .perf-bar-fill {
+      height: 100%;
+      background: var(--accent-green);
+      width: 0%;
+      transition: width 1s ease;
+    }
+
+    /* Modal Styling */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-content {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 20px;
+      padding: 25px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       7. SIJIL DIGITAL (PRINTABLE CERTIFICATE)
+       ========================================================================== */
+    #certificate-container {
+      display: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-container, #certificate-container * {
+        visibility: visible;
+      }
+      #certificate-container {
+        display: block !important;
+        position: absolute;
+        left: 0; top: 0;
+        width: 100%;
+        height: 100%;
+        background: white !important;
+        color: #000 !important;
+        padding: 40px;
+        box-sizing: border-box;
+      }
+    }
+
+    .certificate-card {
+      border: 10px double #1e1b4b;
+      padding: 30px;
+      text-align: center;
+      background: #fffdfa;
+      border-radius: 12px;
+      color: #1e293b;
+      position: relative;
+    }
+
+    .certificate-card h1 {
+      color: #1e1b4b;
+      font-size: 2.5rem;
+      margin-bottom: 5px;
+      text-shadow: none;
+    }
+
+    .certificate-card h2 {
+      color: #d97706;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    .cert-body {
+      font-size: 1.2rem;
+      margin: 20px 0;
+      line-height: 1.8;
+    }
+
+    .cert-name {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #4f46e5;
+      text-decoration: underline;
+      margin: 10px 0;
+    }
+
+    .cert-details {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 30px;
+      border-top: 2px solid #e2e8f0;
+      padding-top: 20px;
+    }
+
+    /* Canvas Confetti */
+    #confetti-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container" id="app">
+    
+    <!-- Utility Buttons Top Right -->
+    <div class="utility-bar">
+      <button class="icon-btn" onclick="toggleTheme()" title="Tukar Mod Terang/Gelap" id="theme-btn">🌙</button>
+      <button class="icon-btn" onclick="openLeaderboard()" title="Paparkan Kedudukan">🏆</button>
+      <button class="icon-btn" onclick="toggleSound()" title="Tutup/Buka Audio" id="sound-btn">🔊</button>
+    </div>
+
+    <!-- Door Overlay Animation -->
+    <div class="door-animation-overlay" id="door-overlay">
+      <div class="door-half door-left">
+        <div class="door-handle"></div>
+      </div>
+      <div class="door-half door-right">
+        <div class="door-handle"></div>
+      </div>
+    </div>
+
+    <!-- Canvas for Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ==========================================================================
+         SCREEN 1: MUKA HADAPAN (START)
+         ========================================================================== -->
+    <div class="screen active" id="screen-start">
+      <div class="hero-title-container">
+        <div class="door-icon-header">🏰</div>
+        <h1>ESCAPE ROOM MATEMATIK</h1>
+        <p>Matematik Tahun 4 — Cabaran 30 Pintu Misteri</p>
+      </div>
+
+      <div class="form-group">
+        <label for="player-name">👤 Nama Murid:</label>
+        <input type="text" id="player-name" placeholder="Masukkan nama penuh anda..." autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label for="school-name">🏫 Nama Sekolah:</label>
+        <input type="text" id="school-name" placeholder="Contoh: SK Seri Mutiara" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label for="class-name">📚 Kelas:</label>
+        <input type="text" id="class-name" placeholder="Contoh: 4 Cerdik" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <div class="toggle-lives-container">
+          <label for="lives-mode" style="margin:0;">❤️ Mod Nyawa Terhad (3 Nyawa):</label>
+          <input type="checkbox" id="lives-mode" checked style="width:20px; height:20px; cursor:pointer;">
+        </div>
+      </div>
+
+      <button class="btn" onclick="startGame()">
+        ▶ START GAME
+      </button>
+
+      <div id="resume-banner" style="display:none; margin-top: 15px;">
+        <button class="btn btn-secondary" onclick="resumeGame()" style="font-size: 1rem; padding: 10px 20px;">
+          🔄 Sambung Permainan Terdahulu
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         SCREEN 2: PERMAINAN (GAME PLAY)
+         ========================================================================== -->
+    <div class="screen" id="screen-game">
+      
+      <div class="torch torch-left">🔥</div>
+      <div class="torch torch-right">🔥</div>
+
+      <!-- Top Dashboard Header -->
+      <div class="game-header">
+        <div class="player-info-badge">
+          <div class="player-avatar" id="hud-avatar">🧙‍♂️</div>
+          <div>
+            <div style="font-weight: bold; font-size: 0.95rem;" id="hud-name">Murid</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);" id="hud-school">Sekolah</div>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Tahap</span>
+          <span class="stat-value" id="hud-level-name">MUDAH</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Bilik</span>
+          <span class="stat-value" id="hud-door-num">1 / 30</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Markah</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Syiling</span>
+          <span class="stat-value" id="hud-coins">💎 0</span>
+        </div>
+
+        <div class="stat-box" id="lives-hud-box">
+          <span class="stat-label">Nyawa</span>
+          <span class="stat-value" id="hud-lives">❤️❤️❤️</span>
+        </div>
+
+        <div class="timer-badge" id="hud-timer-badge">
+          ⏱️ <span id="hud-timer">15</span>s
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="question-card" id="question-card">
+        <div class="room-badge-tag" id="room-theme-tag">🗝️ BILIK 1 : DEWAN ULANG KAJI</div>
+        <p style="font-size:0.9rem; margin-top:5px; color: var(--text-muted);">Selesaikan soalan operasi tambah ini untuk membuka kunci pintu!</p>
+        <div class="question-text" id="question-text">123 + 245 = ?</div>
+      </div>
+
+      <!-- Answer Choices Grid -->
+      <div class="options-grid" id="options-grid">
+        <button class="option-btn" onclick="selectOption(0)">
+          <span class="opt-prefix">A</span>
+          <span class="opt-text">368</span>
+        </button>
+        <button class="option-btn" onclick="selectOption(1)">
+          <span class="opt-prefix">B</span>
+          <span class="opt-text">358</span>
+        </button>
+        <button class="option-btn" onclick="selectOption(2)">
+          <span class="opt-prefix">C</span>
+          <span class="opt-text">378</span>
+        </button>
+        <button class="option-btn" onclick="selectOption(3)">
+          <span class="opt-prefix">D</span>
+          <span class="opt-text">268</span>
+        </button>
+      </div>
+
+      <div class="feedback-toast" id="feedback-toast"></div>
+    </div>
+
+    <!-- ==========================================================================
+         SCREEN 3: WIN SCREEN (SKRIN MENANG)
+         ========================================================================== -->
+    <div class="screen" id="screen-win">
+      <div class="result-icon">🏆</div>
+      <h1>🎉 TAHNIAH!</h1>
+      <p>Anda berjaya melarikan diri daripada Bilik Misteri!</p>
+
+      <div class="badges-container" id="win-badges">
+        <!-- Badges inserted dynamically -->
+      </div>
+
+      <div class="stats-summary-grid">
+        <div class="summary-card">
+          <div class="stat-label">Jumlah Markah</div>
+          <div class="stat-value" id="win-score">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="stat-label">Masa Keseluruhan</div>
+          <div class="stat-value" id="win-time">0s</div>
+        </div>
+        <div class="summary-card">
+          <div class="stat-label">Syiling Dikumpul</div>
+          <div class="stat-value" id="win-coins">💎 0</div>
+        </div>
+      </div>
+
+      <!-- Performance Analysis Bar Chart -->
+      <div class="perf-chart">
+        <div style="font-weight:bold; margin-bottom:10px; font-size:0.9rem; color:var(--accent-gold);">📈 Prestasi Ketepatan Mengikut Tahap</div>
+        
+        <div class="perf-bar-group">
+          <div class="perf-bar-label"><span>Tahap 1 (Mudah)</span><span id="perf-t1-val">100%</span></div>
+          <div class="perf-bar-track"><div class="perf-bar-fill" id="perf-t1-fill"></div></div>
+        </div>
+        <div class="perf-bar-group">
+          <div class="perf-bar-label"><span>Tahap 2 (Sederhana)</span><span id="perf-t2-val">100%</span></div>
+          <div class="perf-bar-track"><div class="perf-bar-fill" id="perf-t2-fill"></div></div>
+        </div>
+        <div class="perf-bar-group">
+          <div class="perf-bar-label"><span>Tahap 3 (Tinggi)</span><span id="perf-t3-val">100%</span></div>
+          <div class="perf-bar-track"><div class="perf-bar-fill" id="perf-t3-fill"></div></div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn btn-green" onclick="generateAndShowCertificate()">
+          🖨️ Cetak Sijil Digital
+        </button>
+        <button class="btn" onclick="restartGame()">
+          🔄 Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         SCREEN 4: GAME OVER SCREEN (SKRIN GAGAL)
+         ========================================================================== -->
+    <div class="screen" id="screen-fail">
+      <div class="result-icon">💀</div>
+      <h1 style="color: var(--danger);">GAME OVER</h1>
+      <p id="fail-reason-text">Masa atau nyawa anda telah habis!</p>
+
+      <div class="stats-summary-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 400px;">
+        <div class="summary-card">
+          <div class="stat-label">Bilik Dicapai</div>
+          <div class="stat-value" id="fail-room">1 / 30</div>
+        </div>
+        <div class="summary-card">
+          <div class="stat-label">Markah Terumpul</div>
+          <div class="stat-value" id="fail-score">0</div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="restartGame()">
+        🔄 Cuba Lagi
+      </button>
+    </div>
+
+  </div> <!-- End App Container -->
+
+  <!-- ==========================================================================
+       MODAL 1: LEADERBOARD (KEDUKUDAN)
+       ========================================================================== -->
+  <div class="modal" id="modal-leaderboard">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal('modal-leaderboard')">&times;</span>
+      <h2>🏆 LEADERBOARD</h2>
+      <p>Pemain Terbaik Escape Room Matematik</p>
+      
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nama Murid</th>
+            <th>Sekolah</th>
+            <th>Markah</th>
+            <th>Masa</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body">
+          <!-- Rows inserted dynamically -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: CERTIFICATE PREVIEW (SIJIL DIGITAL)
+       ========================================================================== -->
+  <div class="modal" id="modal-certificate">
+    <div class="modal-content" style="max-width: 750px;">
+      <span class="close-modal" onclick="closeModal('modal-certificate')">&times;</span>
+      
+      <div class="certificate-card" id="certificate-print-area">
+        <h1>📜 SIJIL PENCAPAIAN</h1>
+        <h2>ESCAPE ROOM MATEMATIK TAHUN 4</h2>
+        <p>Dengan ini disahkan bahawa</p>
+        <div class="cert-name" id="cert-student-name">NAMA MURID</div>
+        <p>dari <strong id="cert-school-name">SEKOLAH</strong> (Kelas <span id="cert-class-name">4</span>)</p>
+        
+        <div class="cert-body">
+          Telah berjaya menyelesaikan kesemua <strong>30 Bilik Cabaran Matematik</strong> dengan markah cemerlang sebanyak 
+          <span style="color:#d97706; font-weight:bold;" id="cert-score-val">300</span> mata.
+        </div>
+
+        <div class="cert-details">
+          <div>
+            <div style="font-size:0.8rem; color:#64748b;">TARIKH</div>
+            <strong id="cert-date">2026-07-21</strong>
+          </div>
+          <div>
+            <div style="font-size:0.8rem; color:#64748b;">PINGAT & LENCANA</div>
+            <strong id="cert-badge-count">3 Lencana Unik</strong>
+          </div>
+          <div>
+            <div style="font-size:0.8rem; color:#64748b;">STATUS</div>
+            <strong style="color:#16a34a;">MASTER ESCAPEE</strong>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 20px;">
+        <button class="btn btn-green" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==========================================================================
+       JAVASCRIPT LOGIC
+       ========================================================================== -->
+  <script>
+    /* --------------------------------------------------------------------------
+       1. SOUND SYSTEM (WEB AUDIO API SYNTHESIZER - 100% OFFLINE COMPATIBLE)
+       -------------------------------------------------------------------------- */
+    let audioCtx = null;
+    let isSoundMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0) {
+      if (isSoundMuted) return;
+      try {
+        initAudio();
+        setTimeout(() => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        }, delay);
+      } catch (e) {}
+    }
+
+    function playSound(type) {
+      if (isSoundMuted) return;
+      if (type === 'correct') {
+        playTone(523.25, 'sine', 0.15, 0);   // C5
+        playTone(659.25, 'sine', 0.15, 100); // E5
+        playTone(783.99, 'sine', 0.3, 200);  // G5
+      } else if (type === 'wrong') {
+        playTone(220, 'sawtooth', 0.2, 0);   // A3
+        playTone(180, 'sawtooth', 0.3, 150); // Lower
+      } else if (type === 'tick') {
+        playTone(800, 'square', 0.03, 0);
+      } else if (type === 'door') {
+        playTone(150, 'triangle', 0.4, 0);
+        playTone(250, 'sine', 0.5, 200);
+      } else if (type === 'win') {
+        [400, 500, 600, 800, 1000].forEach((freq, idx) => {
+          playTone(freq, 'triangle', 0.2, idx * 100);
+        });
+      }
+    }
+
+    function toggleSound() {
+      isSoundMuted = !isSoundMuted;
+      document.getElementById('sound-btn').innerText = isSoundMuted ? '🔇' : '🔊';
+    }
+
+    /* --------------------------------------------------------------------------
+       2. QUESTION BANK & ROOM THEMES (100 QUESTION GENERATOR & CURATED POOL)
+       -------------------------------------------------------------------------- */
+    const roomThemes = [
+      "DEWAN ULANG KAJI", "PERPUSTAKAAN KUNO", "BILIK KUNCI RAHSIA", "GUDANG HARTA",
+      "LORONG BERGEMA", "BILIK OBOR MISTERI", "MENARA JAM", "MAKMAL ALKEMI",
+      "DEWAN KRISTAL", "BILIK BUKU AJAIB", "KAMPUNG KERTAS", "KEDAI RAMUAN",
+      "PORTAL MASA", "BILIK SIMBOL MATEMATIK", "GUA GEMERLAPAN", "MENARA ANGIN",
+      "BILIK PERISAI EMAS", "TAMAN RAHSIA", "JAMBATAN BATU", "DEWAN MAHKOTA",
+      "DUNIA BAYANGAN", "GUA KRISTAL MERAH", "PINTU ANGKASA", "MAKMAL RAHSIA",
+      "LALUANPIRAMID", "DEWAN BINTANG", "BILIK SATU RIBU", "PORTAL KEMENANGAN",
+      "ISTANA MATEMATIK", "GERTUK TERAKHIR"
+    ];
+
+    function generateQuestionBank() {
+      const bank = { level1: [], level2: [], level3: [] };
+
+      // Level 1: Mudah (3-digit addition, simple, minimal regrouping)
+      for (let i = 0; i < 35; i++) {
+        let a = Math.floor(Math.random() * 400) + 100;
+        let b = Math.floor(Math.random() * 400) + 100;
+        // ensure easy addition
+        if ((a % 10 + b % 10) >= 10) a -= 5;
+        bank.level1.push({ a: a, b: b, ans: a + b });
+      }
+
+      // Level 2: Sederhana (3-digit addition with regrouping)
+      for (let i = 0; i < 35; i++) {
+        let a = Math.floor(Math.random() * 450) + 250;
+        let b = Math.floor(Math.random() * 450) + 150;
+        bank.level2.push({ a: a, b: b, ans: a + b });
+      }
+
+      // Level 3: Tinggi (Larger 3-digit addition, maxing near 1000)
+      for (let i = 0; i < 35; i++) {
+        let a = Math.floor(Math.random() * 300) + 680;
+        let b = Math.floor(Math.random() * 300) + 680;
+        bank.level3.push({ a: a, b: b, ans: a + b });
+      }
+
+      return bank;
+    }
+
+    const fullQuestionBank = generateQuestionBank();
+
+    /* --------------------------------------------------------------------------
+       3. GAME STATE MANAGEMENT
+       -------------------------------------------------------------------------- */
+    let gameState = {
+      playerName: '',
+      schoolName: '',
+      className: '',
+      livesEnabled: true,
+      lives: 3,
+      currentDoorIndex: 0, // 0 to 29
+      score: 0,
+      coins: 0,
+      totalTimeSpent: 0,
+      timerValue: 15,
+      questions: [],
+      statsPerLevel: {
+        l1Total: 0, l1Correct: 0,
+        l2Total: 0, l2Correct: 0,
+        l3Total: 0, l3Correct: 0
+      }
+    };
+
+    let timerInterval = null;
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem('escape_math_save', JSON.stringify(gameState));
+      } catch (e) {}
+    }
+
+    function checkSavedState() {
+      const saved = localStorage.getItem('escape_math_save');
+      if (saved) {
+        document.getElementById('resume-banner').style.display = 'block';
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       4. GAME FLOW & CONTROLE LOGIC
+       -------------------------------------------------------------------------- */
+    function startGame() {
+      const name = document.getElementById('player-name').value.trim();
+      const school = document.getElementById('school-name').value.trim();
+      const cls = document.getElementById('class-name').value.trim();
+
+      if (!name || !school) {
+        alert('Sila masukkan Nama Murid dan Nama Sekolah terlebih dahulu!');
+        return;
+      }
+
+      gameState.playerName = name;
+      gameState.schoolName = school;
+      gameState.className = cls || '4';
+      gameState.livesEnabled = document.getElementById('lives-mode').checked;
+      gameState.lives = gameState.livesEnabled ? 3 : 999;
+      gameState.currentDoorIndex = 0;
+      gameState.score = 0;
+      gameState.coins = 0;
+      gameState.totalTimeSpent = 0;
+      gameState.statsPerLevel = { l1Total:0, l1Correct:0, l2Total:0, l2Correct:0, l3Total:0, l3Correct:0 };
+
+      // Select 30 questions randomly from bank (10 L1, 10 L2, 10 L3)
+      gameState.questions = [
+        ...shuffleArray(fullQuestionBank.level1).slice(0, 10),
+        ...shuffleArray(fullQuestionBank.level2).slice(0, 10),
+        ...shuffleArray(fullQuestionBank.level3).slice(0, 10)
+      ];
+
+      switchScreen('screen-game');
+      triggerDoorTransition(() => {
+        loadDoor(0);
+      });
+    }
+
+    function resumeGame() {
+      const saved = localStorage.getItem('escape_math_save');
+      if (saved) {
+        gameState = JSON.parse(saved);
+        switchScreen('screen-game');
+        loadDoor(gameState.currentDoorIndex);
+      }
+    }
+
+    function loadDoor(index) {
+      if (index >= 30) {
+        winGame();
+        return;
+      }
+
+      gameState.currentDoorIndex = index;
+      saveToLocalStorage();
+
+      const qData = gameState.questions[index];
+      const levelNum = Math.floor(index / 10) + 1; // 1, 2, or 3
+      const levelNames = ["MUDAH", "SEDERHANA", "TINGGI"];
+
+      // Update HUD Display
+      document.getElementById('hud-avatar').innerText = levelNum === 1 ? '🧙‍♂️' : (levelNum === 2 ? '🦸‍♂️' : '👑');
+      document.getElementById('hud-name').innerText = gameState.playerName;
+      document.getElementById('hud-school').innerText = gameState.schoolName;
+      document.getElementById('hud-level-name').innerText = levelNames[levelNum - 1];
+      document.getElementById('hud-door-num').innerText = `${index + 1} / 30`;
+      document.getElementById('hud-score').innerText = gameState.score;
+      document.getElementById('hud-coins').innerText = `💎 ${gameState.coins}`;
+      
+      const livesBox = document.getElementById('lives-hud-box');
+      if (gameState.livesEnabled) {
+        livesBox.style.display = 'flex';
+        document.getElementById('hud-lives').innerText = '❤️'.repeat(Math.max(0, gameState.lives));
+      } else {
+        livesBox.style.display = 'none';
+      }
+
+      // Update Progress Bar
+      const progressPercent = ((index) / 30) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+      // Theme application for app card
+      const app = document.getElementById('app');
+      app.className = 'app-container level-theme-' + levelNum;
+
+      // Question UI
+      document.getElementById('room-theme-tag').innerText = `🗝️ BILIK ${index + 1} : ${roomThemes[index % roomThemes.length]}`;
+      document.getElementById('question-text').innerText = `${qData.a} + ${qData.b} = ?`;
+      document.getElementById('feedback-toast').innerText = '';
+
+      // Generate 4 randomized choices
+      const correctAns = qData.ans;
+      const choices = generateChoices(correctAns);
+
+      const optionsGrid = document.getElementById('options-grid');
+      optionsGrid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      choices.forEach((val, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.onclick = () => checkAnswer(val, btn, correctAns, levelNum);
+        btn.innerHTML = `<span class="opt-prefix">${letters[i]}</span><span class="opt-text">${val}</span>`;
+        optionsGrid.appendChild(btn);
+      });
+
+      // Reset & Start Timer
+      resetTimer();
+    }
+
+    function generateChoices(correct) {
+      const choices = new Set([correct]);
+      while (choices.size < 4) {
+        const offset = (Math.floor(Math.random() * 5) + 1) * (Math.random() > 0.5 ? 10 : 1) * (Math.random() > 0.5 ? 1 : -1);
+        const dummy = correct + offset;
+        if (dummy > 0 && dummy !== correct) {
+          choices.add(dummy);
+        }
+      }
+      return shuffleArray(Array.from(choices));
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      gameState.timerValue = 15;
+      const timerDisplay = document.getElementById('hud-timer');
+      const timerBadge = document.getElementById('hud-timer-badge');
+      timerDisplay.innerText = gameState.timerValue;
+      timerBadge.classList.remove('warning');
+
+      timerInterval = setInterval(() => {
+        gameState.timerValue--;
+        gameState.totalTimeSpent++;
+        timerDisplay.innerText = gameState.timerValue;
+
+        if (gameState.timerValue <= 5) {
+          timerBadge.classList.add('warning');
+          playSound('tick');
+        }
+
+        if (gameState.timerValue <= 0) {
+          clearInterval(timerInterval);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleTimeout() {
+      playSound('wrong');
+      const toast = document.getElementById('feedback-toast');
+      toast.style.color = 'var(--accent-orange)';
+      toast.innerText = '⏰ Masa Tamat! Soalan diulang semula.';
+
+      if (gameState.livesEnabled) {
+        gameState.lives--;
+        document.getElementById('hud-lives').innerText = '❤️'.repeat(Math.max(0, gameState.lives));
+        if (gameState.lives <= 0) {
+          gameOver('Nyawa anda telah habis!');
+          return;
+        }
+      }
+
+      setTimeout(() => {
+        resetTimer();
+      }, 1200);
+    }
+
+    function checkAnswer(selected, btnElement, correct, levelNum) {
+      clearInterval(timerInterval);
+
+      // Record total questions attempted per level
+      if (levelNum === 1) gameState.statsPerLevel.l1Total++;
+      else if (levelNum === 2) gameState.statsPerLevel.l2Total++;
+      else if (levelNum === 3) gameState.statsPerLevel.l3Total++;
+
+      if (selected === correct) {
+        btnElement.classList.add('correct');
+        playSound('correct');
+
+        // Points & Coins Calculation
+        let bonus = gameState.timerValue >= 7 ? 5 : 0;
+        let pointsEarned = 10 + bonus;
+        gameState.score += pointsEarned;
+        gameState.coins += 10;
+
+        if (levelNum === 1) gameState.statsPerLevel.l1Correct++;
+        else if (levelNum === 2) gameState.statsPerLevel.l2Correct++;
+        else if (levelNum === 3) gameState.statsPerLevel.l3Correct++;
+
+        const toast = document.getElementById('feedback-toast');
+        toast.style.color = 'var(--accent-green)';
+        toast.innerText = bonus > 0 ? `✔ BETUL! (+10 Markah +5 Bonus Masa ⚡)` : `✔ BETUL! (+10 Markah)`;
+
+        setTimeout(() => {
+          triggerDoorTransition(() => {
+            loadDoor(gameState.currentDoorIndex + 1);
+          });
+        }, 1000);
+
+      } else {
+        btnElement.classList.add('wrong');
+        playSound('wrong');
+
+        const toast = document.getElementById('feedback-toast');
+        toast.style.color = 'var(--danger)';
+        toast.innerText = '❌ Jawapan Salah! Cuba Lagi.';
+
+        if (gameState.livesEnabled) {
+          gameState.lives--;
+          document.getElementById('hud-lives').innerText = '❤️'.repeat(Math.max(0, gameState.lives));
+          if (gameState.lives <= 0) {
+            setTimeout(() => {
+              gameOver('Kehabisan nyawa di Bilik ' + (gameState.currentDoorIndex + 1));
+            }, 1000);
+            return;
+          }
+        }
+
+        setTimeout(() => {
+          btnElement.classList.remove('wrong');
+          resetTimer();
+        }, 1200);
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       5. END GAME STATES (WIN / FAIL / CERTIFICATE)
+       -------------------------------------------------------------------------- */
+    function winGame() {
+      clearInterval(timerInterval);
+      playSound('win');
+      switchScreen('screen-win');
+      triggerConfetti();
+
+      // Clear current progress save
+      localStorage.removeItem('escape_math_save');
+
+      // Populate Stats
+      document.getElementById('win-score').innerText = gameState.score;
+      document.getElementById('win-time').innerText = `${gameState.totalTimeSpent} saat`;
+      document.getElementById('win-coins').innerText = `💎 ${gameState.coins}`;
+
+      // Calculate level accuracy percentages
+      const calcAcc = (cor, tot) => tot > 0 ? Math.round((cor / tot) * 100) : 100;
+      const l1Acc = calcAcc(gameState.statsPerLevel.l1Correct, gameState.statsPerLevel.l1Total);
+      const l2Acc = calcAcc(gameState.statsPerLevel.l2Correct, gameState.statsPerLevel.l2Total);
+      const l3Acc = calcAcc(gameState.statsPerLevel.l3Correct, gameState.statsPerLevel.l3Total);
+
+      document.getElementById('perf-t1-val').innerText = `${l1Acc}%`;
+      document.getElementById('perf-t1-fill').style.width = `${l1Acc}%`;
+
+      document.getElementById('perf-t2-val').innerText = `${l2Acc}%`;
+      document.getElementById('perf-t2-fill').style.width = `${l2Acc}%`;
+
+      document.getElementById('perf-t3-val').innerText = `${l3Acc}%`;
+      document.getElementById('perf-t3-fill').style.width = `${l3Acc}%`;
+
+      // Assign Badges
+      const badgesContainer = document.getElementById('win-badges');
+      badgesContainer.innerHTML = '';
+      const badges = [
+        { icon: '🎖️', text: 'Math Explorer' },
+        { icon: '👑', text: 'Escape Master' }
+      ];
+      if (gameState.totalTimeSpent < 250) badges.push({ icon: '⚡', text: 'Fast Solver' });
+      if (l1Acc === 100 && l2Acc === 100 && l3Acc === 100) badges.push({ icon: '🎯', text: 'Accuracy King' });
+
+      badges.forEach(b => {
+        const div = document.createElement('div');
+        div.className = 'badge-item';
+        div.innerHTML = `<span>${b.icon}</span> <span>${b.text}</span>`;
+        badgesContainer.appendChild(div);
+      });
+
+      // Update Leaderboard
+      saveLeaderboardEntry({
+        name: gameState.playerName,
+        school: gameState.schoolName,
+        score: gameState.score,
+        time: gameState.totalTimeSpent
+      });
+    }
+
+    function gameOver(reason) {
+      clearInterval(timerInterval);
+      switchScreen('screen-fail');
+      document.getElementById('fail-reason-text').innerText = reason;
+      document.getElementById('fail-room').innerText = `${gameState.currentDoorIndex + 1} / 30`;
+      document.getElementById('fail-score').innerText = gameState.score;
+    }
+
+    function restartGame() {
+      localStorage.removeItem('escape_math_save');
+      switchScreen('screen-start');
+    }
+
+    /* --------------------------------------------------------------------------
+       6. LEADERBOARD & CERTIFICATE SYSTEM
+       -------------------------------------------------------------------------- */
+    function saveLeaderboardEntry(entry) {
+      let lb = [];
+      try {
+        lb = JSON.parse(localStorage.getItem('escape_math_lb')) || [];
+      } catch (e) {}
+
+      lb.push(entry);
+      // Sort by score desc, then time asc
+      lb.sort((a, b) => b.score - a.score || a.time - b.time);
+      lb = lb.slice(0, 10); // Keep top 10
+
+      localStorage.setItem('escape_math_lb', JSON.stringify(lb));
+    }
+
+    function openLeaderboard() {
+      let lb = [];
+      try {
+        lb = JSON.parse(localStorage.getItem('escape_math_lb')) || [];
+      } catch (e) {}
+
+      const tbody = document.getElementById('leaderboard-body');
+      tbody.innerHTML = '';
+
+      if (lb.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada rekod kedudukan.</td></tr>';
+      } else {
+        lb.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>#${idx + 1}</td>
+            <td>${escapeHtml(row.name)}</td>
+            <td>${escapeHtml(row.school)}</td>
+            <td>${row.score}</td>
+            <td>${row.time}s</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      openModal('modal-leaderboard');
+    }
+
+    function generateAndShowCertificate() {
+      document.getElementById('cert-student-name').innerText = gameState.playerName.toUpperCase();
+      document.getElementById('cert-school-name').innerText = gameState.schoolName.toUpperCase();
+      document.getElementById('cert-class-name').innerText = gameState.className;
+      document.getElementById('cert-score-val').innerText = gameState.score;
+      
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('cert-date').innerText = today;
+
+      openModal('modal-certificate');
+    }
+
+    /* --------------------------------------------------------------------------
+       7. UI HELPER FUNCTIONS & ANIMATIONS
+       -------------------------------------------------------------------------- */
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      const themeBtn = document.getElementById('theme-btn');
+      if (body.getAttribute('data-theme') === 'light') {
+        body.removeAttribute('data-theme');
+        themeBtn.innerText = '🌙';
+      } else {
+        body.setAttribute('data-theme', 'light');
+        themeBtn.innerText = '☀️';
+      }
+    }
+
+    function triggerDoorTransition(callback) {
+      playSound('door');
+      const overlay = document.getElementById('door-overlay');
+      overlay.classList.add('active');
+      
+      setTimeout(() => {
+        overlay.classList.add('open');
+        if (callback) callback();
+      }, 300);
+
+      setTimeout(() => {
+        overlay.classList.remove('active', 'open');
+      }, 1400);
+    }
+
+    function shuffleArray(arr) {
+      const array = [...arr];
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    /* Confetti Particle Generator */
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      const particles = [];
+      const colors = ['#fbbf24', '#f97316', '#22c55e', '#a855f7', '#38bdf8'];
+
+      for (let i = 0; i < 80; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: Math.random() * 3 + 2,
+          vx: Math.random() * 2 - 1
+        });
+      }
+
+      let animationFrame;
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+          if (p.y < canvas.height) alive = true;
+        });
+        if (alive) {
+          animationFrame = requestAnimationFrame(render);
+        }
+      }
+      render();
+    }
+
+    // Initialize check on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      checkSavedState();
+    });
+  </script>
+</body>
+</html>
+'''
+
+filename = "Escape_Room_Matematik_Tahun_4.html"
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"File saved successfully as {filename}")
